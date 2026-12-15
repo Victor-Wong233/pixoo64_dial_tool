@@ -1,7 +1,9 @@
-name: Desktop test release
+name: Studio candidate checks
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
 
 permissions:
   contents: read
@@ -48,7 +50,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           npx electron-builder --win nsis portable --x64 --publish never '-c.electronDist=node_modules/electron/dist'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node scripts/smoke-packaged.cjs 'out/win-unpacked/PIXOO64 Watchface Editor.exe'
+          node scripts/smoke-packaged.cjs 'out/win-unpacked/Pixoo64 Studio.exe'
       - name: Build and verify macOS disk image
         if: runner.os == 'macOS'
         shell: bash
@@ -63,8 +65,8 @@ jobs:
           mount=$(mktemp -d "$RUNNER_TEMP/pixoo64-dmg.XXXXXX")
           hdiutil attach -readonly -nobrowse -mountpoint "$mount" "${image[0]}"
           trap 'hdiutil detach "$mount"' EXIT
-          app="$mount/PIXOO64 Watchface Editor.app"
-          executable="$app/Contents/MacOS/PIXOO64 Watchface Editor"
+          app="$mount/Pixoo64 Studio.app"
+          executable="$app/Contents/MacOS/Pixoo64 Studio"
           codesign --verify --deep --strict --verbose=2 "$app"
           if [[ "$BUILD_ARCH" == x64 ]]; then
             test "$(lipo -archs "$executable")" = x86_64
@@ -78,42 +80,3 @@ jobs:
           path: out/${{ matrix.artifact }}
           if-no-files-found: error
           compression-level: 0
-
-  publish:
-    if: github.ref_name == github.event.repository.default_branch
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: desktop-*
-          path: release-assets
-          merge-multiple: true
-      - name: Publish installers and SHA-256 checksums
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          version=$(node -p 'require("./package.json").version')
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          prefix="PIXOO64-Watchface-Editor-$version"
-          files=("$prefix-win-x64-setup.exe" "$prefix-win-x64-portable.exe" "$prefix-mac-arm64.dmg" "$prefix-mac-x64.dmg")
-          cd release-assets
-          sha256sum "${files[@]}" > SHA256SUMS.txt
-          cat > "$RUNNER_TEMP/release-notes.md" <<'NOTES'
-          Test installers for the PIXOO64 64×64 watchface editor. The packages include offline templates and device fonts.
-
-          - Drag selected elements to move them and use the eight handles to resize them.
-          - The desktop editor checks GitHub for updates at startup and on demand.
-          - Windows x64 includes an installer and a portable executable. Both are unsigned.
-          - Apple silicon uses `mac-arm64.dmg` and Intel Macs use `mac-x64.dmg`. Both apps are ad-hoc signed and are distributed without Apple notarization.
-          - Use `SHA256SUMS.txt` to verify the downloads.
-          NOTES
-          printf '\n[Source commit](https://github.com/%s/commit/%s)\n' "$GITHUB_REPOSITORY" "$GITHUB_SHA" >> "$RUNNER_TEMP/release-notes.md"
-          gh release create "desktop-test-v$version" "${files[@]}" SHA256SUMS.txt \
-            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false \
-            --title "PIXOO64 Watchface Editor $version" --notes-file "$RUNNER_TEMP/release-notes.md"

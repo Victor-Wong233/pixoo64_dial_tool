@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 128 128">
+ <defs>
+  <linearGradient id="shell" x2=".55" y2="1"><stop stop-color="#a47bff"/><stop offset=".46" stop-color="#7353ed"/><stop offset="1" stop-color="#4633ca"/></linearGradient>
+  <linearGradient id="face" x2=".2" y2="1"><stop stop-color="#312167"/><stop offset="1" stop-color="#16102e"/></linearGradient>
+  <linearGradient id="pixel" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c9edff"/></linearGradient>
+ </defs>
+ <rect x="4" y="4" width="120" height="120" rx="31" fill="url(#shell)"/>
+ <path d="M9 44V34Q10 10 36 9h56q23 1 27 24Q112 13 91 14H36Q13 14 9 44" fill="#fff" opacity=".28"/>
+ <rect x="16" y="17" width="96" height="96" rx="22" fill="#b6a2ff" opacity=".42"/>
+ <rect x="16" y="15" width="96" height="95" rx="22" fill="url(#face)"/>
+ <path fill="url(#pixel)" d="M32 44h8V33h48v11h9v37h-9v10H67v10H55V91H40V81h-8z"/>
+ <path fill="#291b51" d="M45 50h10v17H45zm28 0h10v17H73zM55 71h18v7H55z"/>
+ <path fill="#b9ff68" d="M92 20h7v9h9v7h-9v9h-7v-9h-9v-7h9z"/>
+</svg>

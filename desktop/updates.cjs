@@ -2,7 +2,7 @@ const product = { repository: "DivoomDevelop/pixoo64_dial_tool", productPrefix: 
 
 function compareVersions(left, right) {
   const a = left.split(".").map(Number);
-  const b = right.split(".").map(Number);
+  const b = right.split("-")[0].split(".").map(Number);
   return a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
 }
 

@@ -2,7 +2,7 @@ const { app, BrowserWindow, ipcMain, net, protocol, shell } = require("electron"
 const { checkUpdate } = require("./updates.cjs");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
-const { discoverDevices, pathForAsset, sendPreview, selectClock } = require("./pixooLan.cjs");
+const { discoverDevices, pathForAsset, sendPreview, sendLoop, selectClock } = require("./pixooLan.cjs");
 const cloud = require("./pixooCloud.cjs");
 
 const appUrl = "pixoo64://editor/index.html";
@@ -40,6 +40,8 @@ app.whenReady().then(() => {
   }
   ipcMain.handle("pixoo64:send-preview", (event, address, pixels, hardware, token) =>
     editor(event, () => sendPreview(address, pixels, hardware, token)));
+  ipcMain.handle("pixoo64:send-loop", (event, address, frames, delay, hardware, token) =>
+    editor(event, () => sendLoop(address, frames, delay, hardware, token)));
   ipcMain.handle("pixoo64:select-clock", (event, address, hardware, token, clockId, onlyIfCurrent) =>
     editor(event, () => selectClock(address, hardware, token, clockId, fetch, onlyIfCurrent === true)));
   ipcMain.handle("pixoo64:discover", (event) => editor(event, async () => {
@@ -58,6 +60,7 @@ app.whenReady().then(() => {
 
   function openEditor() {
     const window = new BrowserWindow({
+      icon: path.join(dist, "studio.png"),
       width: 1440,
       height: 960,
       minWidth: 800,

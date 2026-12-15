@@ -163,4 +163,25 @@ async function selectClock(address, hardware, token, clockId, request = fetch, o
   }
 }
 
-module.exports = { pathForAsset, isLocalDevice, isPixooHardware, classifyDevices, discoverDevices, sendPreview, selectClock };
+// Device-side playback is a preview of a fixed clock instant.
+async function sendLoop(address, frames, delay, hardware, token, request = fetch) {
+  const credentials = makeLanCredentials(address, hardware, token);
+  if (![90,92,96].includes(hardware) || !Array.isArray(frames) || frames.length < 2 ||
+      frames.length > 59 || !Number.isInteger(delay) || delay < 50 || delay > 2000 ||
+      frames.some(frame => !(frame instanceof Uint8Array) || frame.length !== 64 * 64 * 3)) {
+    throw new Error("Unsupported PIXOO64 preview loop");
+  }
+  const url = deviceUrl(address, await findRoute(address, hardware, request));
+  const send = async command => {
+    const result = await requestJson(request, url, { ...command, ...credentials }, 12000);
+    if (Number(returnedCode(result)) !== 0) throw new Error(result.ReturnMessage || "Preview not confirmed");
+  };
+  await send({ Command: "Draw/ResetHttpGifId" });
+  for (const [offset, pixels] of frames.entries()) {
+    await send({ Command: "Draw/SendHttpGif", PicNum: frames.length, PicWidth: 64, PicID: 1,
+      PicOffset: offset, PicSpeed: delay, PicData: Buffer.from(pixels).toString("base64") });
+  }
+  return { confirmed: true, count: frames.length };
+}
+
+module.exports = { sendLoop, pathForAsset, isLocalDevice, isPixooHardware, classifyDevices, discoverDevices, sendPreview, selectClock };

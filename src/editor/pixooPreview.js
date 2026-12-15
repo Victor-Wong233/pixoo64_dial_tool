@@ -193,10 +193,10 @@ export function previewScene(canvas, design, prepared, date, elapsed, english = 
   ctx.fillRect(0, 0, SCREEN_SIZE, SCREEN_SIZE);
   if (!design || !prepared) return;
   const bg = prepared.background?.length ? elapsedFrame(prepared.background, elapsed) : null;
-  if (bg) ctx.drawImage(bg.bitmap, 0, 0, SCREEN_SIZE, SCREEN_SIZE);
+  if (bg && !design.bgHidden) ctx.drawImage(bg.bitmap, 0, 0, SCREEN_SIZE, SCREEN_SIZE);
   const items = design.config.ItemList;
   items.forEach((item, index) => {
-    if (item.w <= 0 || item.h <= 0) return;
+    if (item.hidden || item.w <= 0 || item.h <= 0) return;
     if (prepared.parts[index]) drawPart(ctx, item, prepared.parts[index], date, elapsed, twelveHour);
     else if (prepared.types.get(item.type)?.kind !== "image") {
       const loaded = prepared.fonts.get(item.font);

@@ -1,7 +1,7 @@
 {
   "name": "divoom-pixoo64-watchface-editor",
-  "productName": "PIXOO64 Watchface Editor",
-  "version": "0.1.13",
+  "productName": "Pixoo64 Studio",
+  "version": "0.2.0-rc.1",
   "private": true,
   "author": "Divoom",
   "description": "Divoom PIXOO64 64×64 watchface editor",
@@ -9,7 +9,7 @@
   "main": "desktop/main.cjs",
   "repository": {
     "type": "git",
-    "url": "https://github.com/DivoomDevelop/pixoo64_dial_tool.git"
+    "url": "https://github.com/Victor-Wong233/pixoo64_dial_tool.git"
   },
   "scripts": {
     "dev": "vite --host 127.0.0.1",
@@ -23,7 +23,8 @@
     "test": "node --test scripts/*.test.mjs"
   },
   "dependencies": {
-    "fflate": "0.8.2"
+    "fflate": "0.8.2",
+    "lucide": "0.577.0"
   },
   "devDependencies": {
     "electron": "41.3.0",
@@ -31,16 +32,22 @@
     "vite": "6.3.5"
   },
   "build": {
-    "appId": "com.divoom.pixoo64.watchface.editor",
-    "directories": { "output": "out" },
-    "files": ["dist/**", "desktop/**", "package.json"],
+    "appId": "com.divoom.pixoo64.studio.candidate",
+    "directories": {
+      "output": "out"
+    },
+    "files": [
+      "dist/**",
+      "desktop/**",
+      "package.json"
+    ],
     "win": {
       "target": "nsis",
-      "artifactName": "PIXOO64-Watchface-Editor-${version}-win-${arch}-setup.${ext}",
-      "signAndEditExecutable": false
+      "artifactName": "Pixoo64-Studio-${version}-win-${arch}-setup.${ext}",
+      "icon": "build/icon.ico"
     },
     "portable": {
-      "artifactName": "PIXOO64-Watchface-Editor-${version}-win-${arch}-portable.${ext}"
+      "artifactName": "Pixoo64-Studio-${version}-win-${arch}-portable.${ext}"
     },
     "mac": {
       "target": "dmg",
@@ -48,7 +55,8 @@
       "identity": "-",
       "hardenedRuntime": false,
       "notarize": false,
-      "artifactName": "PIXOO64-Watchface-Editor-${version}-mac-${arch}.${ext}"
+      "artifactName": "Pixoo64-Studio-${version}-mac-${arch}.${ext}",
+      "icon": "build/icon.icns"
     },
     "nsis": {
       "oneClick": false,

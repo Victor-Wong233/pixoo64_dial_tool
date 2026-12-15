@@ -62,6 +62,11 @@ async function smoke(executable) {
       const result = await evaluate(target.webSocketDebuggerUrl, `(async () => {
         const canvas = document.querySelector("#watchface-canvas");
         const preview = document.querySelector("#app-resource-preview");
+        if (document.body.dataset.screen === 'home') {
+          const first = document.querySelector('[data-template="scene-0"] .art');
+          if (first && document.querySelectorAll('[data-template]').length === 16 && !window.smokeEntered) { window.smokeEntered = true; first.click(); }
+          return {};
+        }
         const starter = document.querySelector("#txt-clock-id")?.textContent;
         if (!canvas || !preview || preview.hidden || !preview.naturalWidth) return { starter };
         async function resource(file) {
@@ -74,7 +79,7 @@ async function smoke(executable) {
         const template = catalog.templates[0];
         const templateConfig = await (await resource(template.config)).json();
         const fontBytes = (await (await resource(font.asset)).arrayBuffer()).byteLength;
-        const bridge = ["discover", "selectClock", "sendPreview", "onlineClocks", "uploadWatchface", "reviewHistory"]
+        const bridge = ["discover", "selectClock", "sendPreview", "sendLoop", "onlineClocks", "uploadWatchface", "reviewHistory"]
           .every(key => typeof window.pixoo64?.[key] === "function");
         return { starter, width: canvas.width, height: canvas.height, templates: catalog.templates.length,
           fontBytes, templateClock: templateConfig.ClockId, bridge };

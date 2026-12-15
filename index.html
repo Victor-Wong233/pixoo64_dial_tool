@@ -1,366 +1,547 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <meta http-equiv="Pragma" content="no-cache" />
-  <meta http-equiv="Expires" content="0" />
-  <title>Divoom PIXOO64 表盘 PC 预览与编辑器 (64×64)</title>
-</head>
-<body class="page-root">
-  <header class="topbar">
-    <div class="title-wrap">
-      <h1 id="app-title">Divoom PIXOO64 表盘 PC 预览与编辑器</h1>
-      <p id="app-subtitle">64×64 画布；在 PC 上预览、编辑并导出 PIXOO64 表盘。</p>
-    </div>
-    <div id="app-mode-strip" class="app-mode-strip" role="tablist" aria-label="Page mode">
-      <button id="app-mode-local" type="button" class="app-mode-strip__btn app-mode-strip__btn-active" role="tab" aria-selected="true" aria-controls="main-layout"></button>
-      <button id="app-mode-template" type="button" class="app-mode-strip__btn" role="tab" aria-selected="false" aria-controls="main-layout"></button>
-    </div>
-    <div class="top-actions">
-      <div id="topbar-shell-local-only" class="topbar-local-cluster">
-        <label id="lan-device-switch" class="lan-device-switch" for="select-lan-device">
-          <span id="lbl-lan-device">设备</span>
-          <select id="select-lan-device"></select>
-        </label>
-        <button id="btn-refresh-lan-devices" type="button" class="btn-ghost btn-lan-device-refresh"></button>
-        <button id="btn-lan-copy-debug" type="button" class="btn-ghost"></button>
-        <button id="btn-lan-create-on-device" type="button" class="btn-ghost" aria-live="polite" disabled></button>
-        <button id="btn-lan-share-watchface" type="button" class="btn-lan" aria-live="polite" disabled></button>
-        <button id="btn-lan-review-history" type="button" class="btn-ghost" disabled></button>
-        <button id="btn-lan-show-current-clock" type="button" class="btn-ghost" hidden></button>
-        <button id="btn-sync-fonts" type="button" class="btn-ghost btn-sync-fonts"></button>
-        <button id="btn-sync-disp" type="button" class="btn-ghost btn-sync-disp"></button>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <link rel="icon" href="/studio.svg" />
+    <title>Pixoo64 Studio</title>
+  </head>
+  <body class="page-root" data-screen="home">
+    <header class="topbar">
+      <button id="home-link" class="brand" data-tip="home">
+        <img src="/studio.svg" alt="" /><strong>Pixoo64 <em>Studio</em></strong>
+      </button>
+      <div class="edit-only head-start">
+        <button id="leave" data-icon="ChevronLeft" data-tip="home"></button>
+        <button id="rename-title"><span id="txt-clock-title"></span><i data-icon="PencilLine"></i></button>
+        <i id="saved" data-icon="CheckCheck"></i>
+        <span class="separator"></span>
+        <button id="undo" data-icon="Undo2" data-tip="undo"></button>
+        <button id="redo" data-icon="Redo2" data-tip="redo"></button>
       </div>
-      <label class="lang-switch" for="select-lang">
-        <span id="lbl-lang">语言</span>
-        <select id="select-lang"></select>
-      </label>
-      <button id="btn-about" type="button" class="btn-ghost btn-about"></button>
-      <button id="desktop-update-check" type="button" class="btn-ghost" hidden></button>
-
-    </div>
-  </header>
-  <section id="desktop-update-banner" class="desktop-update-banner" hidden>
-    <p id="desktop-update-status" role="status"></p>
-    <button id="desktop-update-open" type="button" hidden></button>
-    <button id="desktop-update-dismiss" type="button" class="btn-ghost"></button>
-  </section>
-
-  <main class="layout layout-mode-local" id="main-layout">
-    <aside class="panel left-panel" id="panel-local-shell">
-      <section class="card local-library-card">
-        <h2 id="sec-local-watch-title">我的设计</h2>
-        <div class="btn-row">
-          <button id="btn-new-watchface" type="button"></button>
-          <button id="btn-import-watchface" type="button" class="btn-ghost"></button>
-        </div>
-        <input id="input-import-watchface-json" type="file" accept=".json,.cfg,.bin,.zip,image/*" multiple hidden />
-        <div id="local-watch-hint" class="hint"></div>
-        <ul id="local-watchface-list" class="template-list local-watchface-list"></ul>
-      </section>
-
-      <section class="card asset-card">
-        <h2 id="sec-background-title">表盘底图</h2>
-        <div class="asset-card__body">
-          <div class="resource-preview"><img id="bg-resource-preview" alt="" hidden /></div>
-          <div class="asset-card__fields">
-            <div class="field-row">
-              <label id="lbl-input-bg-file" for="input-bg-file">选择底图</label>
-              <input id="input-bg-file" type="file" accept="image/*,.bin" />
-            </div>
-            <div class="field-row">
-              <label id="lbl-bg-source-path" for="txt-bg-source-path">底图路径</label>
-              <input id="txt-bg-source-path" type="text" readonly class="bg-source-path" autocomplete="off" spellcheck="false" />
-            </div>
-            <div class="btn-row">
-              <button id="btn-clear-bg" type="button">清除底图</button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="card asset-card">
-        <h2 id="sec-app-preview-title">APP预览图</h2>
-        <div class="asset-card__body">
-          <div class="resource-preview"><img id="app-resource-preview" alt="" hidden /></div>
-          <div class="asset-card__fields">
-            <div class="field-row">
-              <label id="lbl-input-app-preview-file" for="input-app-preview-file">选择预览图</label>
-              <input id="input-app-preview-file" type="file" accept="image/*" />
-            </div>
-            <div class="field-row">
-              <label id="lbl-app-preview-source-path" for="txt-app-preview-source-path">预览图路径</label>
-              <input id="txt-app-preview-source-path" type="text" readonly class="bg-source-path" autocomplete="off" spellcheck="false" />
-            </div>
-            <div class="btn-row">
-              <button id="btn-clear-app-preview" type="button">清除预览图</button>
-            </div>
-          </div>
-        </div>
-        <p id="app-preview-requirement" class="hint app-preview-requirement"></p>
-      </section>
-
-      <section class="card">
-        <h2 id="sec-watch-desc-title">表盘描述</h2>
-        <div class="field-row" id="desc-user-row">
-          <label id="lbl-desc-user" for="txt-desc-user">表盘描述（同步到中文和英文）</label>
-          <textarea id="txt-desc-user" rows="2" spellcheck="false"></textarea>
-        </div>
-        <div id="user-request-fields">
-          <div class="field-row">
-            <div class="user-request-label-row">
-              <label id="lbl-request-url" for="txt-request-url">请求 URL</label>
-              <button id="btn-request-help" type="button" class="btn-ghost" aria-haspopup="dialog" aria-controls="request-help-dialog">使用说明</button>
-            </div>
-            <input id="txt-request-url" type="text" placeholder="https://example.com/watchface.json 或 localrequest" spellcheck="false" autocomplete="off" />
-          </div>
-          <div class="field-row">
-            <label id="lbl-request-time" for="txt-request-time">请求间隔（秒）</label>
-            <input id="txt-request-time" type="number" min="10" max="2147483647" step="1" placeholder="1800" />
-          </div>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2 id="sec-canvas-title">2) 画布</h2>
-        <div class="field-row">
-          <label id="lbl-input-zoom" for="input-zoom">缩放(%)</label>
-          <input id="input-zoom" type="range" min="200" max="1000" step="25" value="450" />
-          <span id="txt-zoom">450%</span>
-        </div>
-        <div class="field-row">
-          <label id="lbl-preview-hours" for="preview-hours">预览时制</label>
-          <select id="preview-hours"></select>
-        </div>
-      </section>
-    </aside>
-
-    <aside class="panel left-panel panel-template-shell" id="panel-template-shell" hidden>
-      <section class="template-browse-card" id="template-browse-card">
-        <div class="template-browse-head">
-          <div>
-            <h2 id="lbl-template-category">内置模板</h2>
-            <div id="template-hint" class="template-browse-hint"></div>
-          </div>
-          <div class="btn-row sidebar-template-actions">
-            <button id="btn-apply-template" type="button" class="btn-primary"></button>
-          </div>
-        </div>
-        <ul id="template-list" class="template-list template-list-with-thumb template-list-fill"></ul>
-      </section>
-
-    </aside>
-
-    <section class="panel center-panel">
-      <div class="canvas-toolbar">
-        <div class="toolbar-clock-meta-shell">
-          <div><span id="lbl-current-clock">当前表盘：</span><span id="txt-clock-title">未加载</span></div>
-          <div><span id="lbl-clock-id">ClockId:</span> <span id="txt-clock-id">-</span></div>
-          <div><span id="lbl-item-count">元素数:</span> <span id="txt-item-count">0</span></div>
-        </div>
-        <output id="workspace-status" class="hint" aria-live="polite" hidden></output>
-        <div id="browse-template-toolbar-hint" class="browse-template-toolbar-hint" hidden></div>
+      <label class="search home-only"
+        ><i data-icon="Search"></i><input type="search" id="find" data-word="search" /><kbd>Ctrl K</kbd></label
+      >
+      <div class="grow"></div>
+      <div class="edit-only cluster">
+        <button id="layout-menu" data-icon="PanelsTopLeft" data-tip="layout" data-pop="layout-pop"></button>
+        <button id="export-menu" data-icon="Download" data-tip="export" data-pop="export-pop">
+          <span data-word="export"></span>
+        </button>
+        <button
+          id="preview-menu"
+          data-icon="MonitorPlay"
+          class="secondary"
+          data-tip="preview"
+          data-pop="device-pop"
+        >
+          <span data-word="preview"></span>
+        </button>
+        <button id="publish-menu" class="primary" data-pop="publish-pop" data-word="publish"></button>
       </div>
-      <div id="preview-stage" class="preview-stage">
-        <div id="preview-surface">
-          <canvas id="watchface-canvas" width="64" height="64"></canvas>
-          <div class="preview-overlay" aria-hidden="true">
-            <div id="item-selection" hidden></div>
-          </div>
-        </div>
-      </div>
-      <div class="legend shell-local-only">
-        <span id="legend-image" class="legend-chip image">图片/网络元素占位</span>
-        <span id="legend-text" class="legend-chip text">文本元素</span>
-      </div>
+      <button id="theme-toggle" data-tip="theme"></button>
+      <button data-pop="settings-pop" id="options" data-icon="Settings2" data-tip="settings"></button>
+    </header>
+    <section id="desktop-update-banner" class="desktop-update-banner" hidden>
+      <p id="desktop-update-status" role="status"></p>
+      <button id="desktop-update-open" type="button" hidden></button>
+      <button id="desktop-update-dismiss" type="button" class="btn-ghost"></button>
     </section>
 
-    <aside class="panel right-panel" id="right-editor-panel">
-      <section class="card">
-        <h2 id="sec-itemlist-title">3) 显示元素(ItemList)</h2>
-        <div class="btn-row">
-          <button id="btn-add-item" type="button">新增</button>
-          <button id="btn-dup-item" type="button">复制</button>
-          <button id="btn-del-item" type="button">删除</button>
-          <button id="btn-item-up" type="button">上移</button>
-          <button id="btn-item-down" type="button">下移</button>
+    <div id="hub" class="home-only">
+      <aside id="rail">
+        <nav id="routes">
+          <button data-route="home" data-icon="House" data-word="home"></button>
+          <button data-route="templates" data-icon="LayoutGrid" data-word="templates"></button>
+          <button data-route="projects" data-icon="FolderClosed" data-word="projects"></button>
+          <button data-route="publishing" data-icon="CloudUpload" data-word="publishing"></button>
+        </nav>
+        <div id="rail-recent"></div>
+        <div class="grow"></div>
+        <button class="rail-device" data-pop="device-pop" data-icon="MonitorSmartphone">
+          <span>Pixoo64<small id="connection"></small></span><i data-icon="ChevronRight"></i>
+        </button>
+        <button id="btn-about" type="button"></button>
+      </aside>
+      <main id="feed">
+        <div class="library-heading">
+          <h1 id="feed-title" tabindex="-1"></h1>
+          <div class="row">
+            <button id="btn-import-watchface" class="secondary" data-icon="Import" data-word="import"></button>
+            <button id="btn-new-watchface" class="primary" data-icon="Plus" data-word="new"></button>
+          </div>
         </div>
-        <ul id="item-list" class="item-list"></ul>
+        <input
+          id="input-import-watchface-json"
+          type="file"
+          accept=".pixoo,.json,.cfg,.bin,.zip,image/*"
+          multiple
+          hidden
+        />
+        <section id="feature" hidden>
+          <canvas id="panorama" width="480" height="100"></canvas>
+          <div>
+            <small>PIXOO64 &nbsp; / &nbsp; 64 × 64</small>
+            <h2 data-word="start"></h2>
+            <button id="pick-feature" data-icon="ArrowUpRight" data-word="use"></button>
+          </div>
+        </section>
+        <div id="publish-context" class="row" hidden>
+          <span id="device-label"></span>
+          <div class="grow"></div>
+          <button id="refresh-published" data-icon="RefreshCw" hidden></button
+          ><button class="secondary" data-pop="device-pop" data-icon="Radio" data-word="device"></button>
+        </div>
+        <section id="publication-list" hidden></section>
+        <section id="project-section">
+          <div class="row section-line">
+            <h2 data-word="recent"></h2>
+            <button data-route="projects" data-icon="ArrowRight" data-word="all"></button>
+          </div>
+          <div id="local-watchface-list" class="tiles"></div>
+        </section>
+        <section id="template-section">
+          <div class="row section-line">
+            <h2 data-word="templates"></h2>
+            <button data-route="templates" data-icon="ArrowRight" data-word="all"></button>
+          </div>
+          <div id="template-list" class="tiles"></div>
+        </section>
+        <div class="empty" id="empty" hidden>
+          <i data-icon="FolderOpen"></i>
+          <h2 data-word="empty"></h2>
+          <button data-route="templates" class="secondary" data-word="templates"></button>
+        </div>
+      </main>
+    </div>
+    <main id="main-layout" class="edit-only">
+      <aside id="layer-panel">
+        <div class="panel-title">
+          <i data-icon="Layers"></i><b data-word="layers"></b><small id="txt-item-count"></small>
+          <div class="grow"></div>
+          <button id="btn-add-item" data-icon="Plus" data-tip="add"></button>
+        </div>
+        <div id="layer-actions" class="row">
+          <button id="btn-item-up" data-icon="ArrowUp" data-tip="up"></button>
+          <button id="btn-item-down" data-icon="ArrowDown" data-tip="down"></button>
+          <button id="group" data-icon="Group" data-tip="group"></button>
+          <button id="btn-dup-item" data-icon="Copy" data-tip="copy"></button>
+          <button id="btn-del-item" data-icon="Trash2" data-tip="delete"></button>
+        </div>
+        <ul id="item-list"></ul>
+        <div id="actual">
+          <div class="panel-title"><b data-word="actual"></b><small>64 × 64</small></div>
+          <canvas width="64" height="64" id="actual-size"></canvas>
+        </div>
+      </aside>
+      <section id="desk">
+        <div id="zoom-bar" class="dock">
+          <button data-icon="Minus" id="less" aria-label="−"></button>
+          <input id="input-zoom" type="range" min="100" max="2400" step="25" value="500" />
+          <button data-icon="Plus" id="more" aria-label="+"></button>
+          <button id="txt-zoom" data-tip="fit"></button><span class="separator"></span>
+          <button id="grid" data-icon="Grid3x3" data-tip="grid"></button>
+          <button id="snap" data-icon="Magnet" data-tip="snap"></button>
+          <button id="focus" data-icon="Maximize" data-tip="focus"></button>
+        </div>
+        <div id="preview-stage">
+          <div id="preview-surface">
+            <canvas id="watchface-canvas" width="64" height="64"></canvas>
+            <div class="preview-overlay" aria-hidden="true">
+              <div id="grid-lines"></div>
+              <div id="outlines"></div>
+              <div id="item-selection" hidden></div>
+              <div id="guide-x" hidden></div>
+              <div id="guide-y" hidden></div>
+            </div>
+          </div>
+        </div>
+        <div id="tools" class="dock"></div>
+        <button id="exit-preview" class="dock" data-icon="X" data-word="back"></button>
       </section>
+      <aside id="right-editor-panel">
+        <div id="merged"></div>
+        <div id="inspector">
+          <div class="panel-title">
+            <b data-word="properties"></b>
+            <div class="grow"></div>
+            <button data-icon="SlidersHorizontal" id="project-options" data-tip="settings"></button>
+          </div>
+          <div id="arrange" class="row"></div>
+          <div id="paint-options" hidden></div>
+          <div id="item-editor" class="editor-grid"></div>
+          <div id="assets">
+            <section class="card asset-card">
+              <h2 id="sec-background-title">表盘底图</h2>
+              <div class="asset-card__body">
+                <div class="resource-preview"><img id="bg-resource-preview" alt="" hidden /></div>
+                <div class="asset-card__fields">
+                  <div class="field-row">
+                    <label id="lbl-input-bg-file" for="input-bg-file">选择底图</label>
+                    <input id="input-bg-file" type="file" accept="image/*,.bin" />
+                  </div>
+                  <div class="field-row">
+                    <label id="lbl-bg-source-path" for="txt-bg-source-path">底图路径</label>
+                    <input
+                      id="txt-bg-source-path"
+                      type="text"
+                      readonly
+                      class="bg-source-path"
+                      autocomplete="off"
+                      spellcheck="false"
+                    />
+                  </div>
+                  <div class="btn-row">
+                    <button id="btn-clear-bg" type="button">清除底图</button>
+                  </div>
+                </div>
+              </div>
+            </section>
 
-      <section class="card">
-        <h2 id="sec-editor-title">4) 选中元素编辑</h2>
-        <div id="item-editor" class="editor-grid"></div>
-      </section>
-    </aside>
-  </main>
-
-  <dialog id="local-save-named-dialog" class="lan-dialog">
-    <div id="local-save-named-panel">
-      <h3 id="local-save-named-title" class="lan-dialog-title"></h3>
-      <p id="local-save-named-body" class="lan-dialog-body hint"></p>
-      <label class="lan-dialog-field">
-        <span id="local-save-named-label"></span>
-        <input id="local-save-named-input" type="text" autocomplete="off" maxlength="64" />
-      </label>
-      <div class="lan-dialog-actions">
-        <button type="button" id="local-save-named-later" class="btn-ghost"></button>
-        <button type="button" id="local-save-named-discard" class="btn-ghost" hidden></button>
-        <button type="button" id="local-save-named-cancel" class="btn-ghost" hidden></button>
-        <button type="button" id="local-save-named-submit" class="btn-primary"></button>
+            <section class="card asset-card">
+              <h2 id="sec-app-preview-title">APP预览图</h2>
+              <div class="asset-card__body">
+                <div class="resource-preview"><img id="app-resource-preview" alt="" hidden /></div>
+                <div class="asset-card__fields">
+                  <div class="field-row">
+                    <label id="lbl-input-app-preview-file" for="input-app-preview-file">选择预览图</label>
+                    <input id="input-app-preview-file" type="file" accept="image/*" />
+                  </div>
+                  <div class="field-row">
+                    <label id="lbl-app-preview-source-path" for="txt-app-preview-source-path">预览图路径</label>
+                    <input
+                      id="txt-app-preview-source-path"
+                      type="text"
+                      readonly
+                      class="bg-source-path"
+                      autocomplete="off"
+                      spellcheck="false"
+                    />
+                  </div>
+                  <div class="btn-row">
+                    <button id="btn-clear-app-preview" type="button">清除预览图</button>
+                  </div>
+                </div>
+              </div>
+              <p id="app-preview-requirement" class="hint app-preview-requirement"></p>
+            </section>
+          </div>
+          <details id="configuration">
+            <summary data-word="settings"></summary>
+            <div class="row">
+              <span>ClockId</span><input id="clock-id-input" type="number" min="1" max="16777215" step="1" />
+            </div>
+            <div class="row">
+              <label id="lbl-preview-hours" for="preview-hours"></label
+              ><select id="preview-hours"></select>
+            </div>
+            <section class="card">
+              <h2 id="sec-watch-desc-title">表盘描述</h2>
+              <div class="field-row" id="desc-user-row">
+                <label id="lbl-desc-user" for="txt-desc-user">表盘描述（同步到中文和英文）</label>
+                <textarea id="txt-desc-user" rows="2" spellcheck="false"></textarea>
+              </div>
+              <div id="user-request-fields">
+                <div class="field-row">
+                  <div class="user-request-label-row">
+                    <label id="lbl-request-url" for="txt-request-url">请求 URL</label>
+                    <button
+                      id="btn-request-help"
+                      type="button"
+                      class="btn-ghost"
+                      aria-haspopup="dialog"
+                      aria-controls="request-help-dialog"
+                    >
+                      使用说明
+                    </button>
+                  </div>
+                  <input
+                    id="txt-request-url"
+                    type="text"
+                    placeholder="https://example.com/watchface.json 或 localrequest"
+                    spellcheck="false"
+                    autocomplete="off"
+                  />
+                </div>
+                <div class="field-row">
+                  <label id="lbl-request-time" for="txt-request-time">请求间隔（秒）</label>
+                  <input
+                    id="txt-request-time"
+                    type="number"
+                    min="10"
+                    max="2147483647"
+                    step="1"
+                    placeholder="1800"
+                  />
+                </div>
+              </div>
+            </section>
+          </details>
+        </div>
+      </aside>
+      <footer>
+        <span>PIXOO64</span><span>64 × 64 px</span><span>ClockId <b id="txt-clock-id"></b></span>
+        <div class="grow"></div>
+        <button id="stop-live" data-icon="Square" hidden></button><span id="active-tool"></span
+        ><button data-pop="keys-pop" data-icon="Keyboard" data-tip="keys"></button>
+      </footer>
+    </main>
+    <output id="workspace-status" role="status" hidden></output>
+    <section class="pop" id="layout-pop" hidden>
+      <strong data-word="layout"></strong>
+      <button id="combined" data-icon="PanelRight" data-word="merge"></button>
+      <button id="collapse-left" data-icon="PanelLeftClose" data-word="layers"></button>
+      <button id="collapse-right" data-icon="PanelRightClose" data-word="properties"></button>
+      <button id="immersive" data-icon="Maximize" data-word="focus"></button>
+    </section>
+    <section class="pop" id="export-pop" hidden>
+      <strong data-word="export"></strong>
+      <button id="save-source" data-icon="Save" data-word="source"></button>
+      <hr />
+      <button id="btn-export-package" data-icon="FileArchive"></button>
+      <button id="btn-export-cfg" data-icon="FileCode"></button>
+      <button id="btn-preview-png" data-icon="Image"></button>
+    </section>
+    <section class="pop" id="settings-pop" hidden>
+      <strong data-word="settings"></strong>
+      <label
+        ><span id="lbl-lang"></span
+        ><select id="select-lang"></select
+      ></label>
+      <label class="check"><input id="auto-resume" type="checkbox" /><span data-word="resume"></span></label>
+      <button data-pop="keys-pop" data-icon="Keyboard" data-word="keys"></button>
+      <hr />
+      <button id="btn-sync-fonts"></button><button id="btn-sync-disp"></button>
+      <button id="desktop-update-check" type="button" hidden></button>
+      <button id="about-alt" data-icon="Info">Pixoo64 Studio</button>
+    </section>
+    <section class="pop" id="device-pop" hidden>
+      <strong data-word="preview"></strong>
+      <button id="local-preview" class="edit-only" data-icon="Play" data-word="local"></button>
+      <div id="lan-tools">
+        <label
+          ><span id="lbl-lan-device"></span
+          ><select id="select-lan-device"></select
+        ></label>
+        <button id="btn-refresh-lan-devices" data-icon="RefreshCw"></button>
+        <button id="manual-device" data-icon="Settings2" data-word="device"></button>
+        <div class="edit-only" id="device-actions">
+          <button id="btn-lan-show-current-clock" hidden></button>
+          <button id="live-preview" data-icon="Radio" data-word="live" hidden></button>
+          <button id="loop-preview" data-icon="Repeat" data-word="loop" hidden></button>
+        </div>
+        <button id="btn-lan-copy-debug" data-icon="Clipboard"></button>
       </div>
-    </div>
-  </dialog>
-
-  <dialog id="lan-upload-dialog" class="lan-dialog lan-upload-dialog"
-    aria-labelledby="lan-upload-title" aria-describedby="lan-upload-body lan-upload-review-note">
-    <form id="lan-upload-form" novalidate>
-      <h3 id="lan-upload-title" class="lan-dialog-title"></h3>
-      <p id="lan-upload-body" class="lan-dialog-body"></p>
-      <label id="lan-upload-message-field" class="lan-dialog-field" hidden>
-        <span id="lan-upload-message-label"></span>
-        <textarea id="lan-upload-message" rows="3" maxlength="500" spellcheck="true"
-          aria-describedby="lan-upload-message-hint lan-upload-message-error"></textarea>
-        <small id="lan-upload-message-hint"></small>
-        <small id="lan-upload-message-error" class="lan-upload-message-error" role="alert" hidden></small>
-      </label>
-      <label class="lan-upload-option" for="lan-upload-share-public">
-        <input id="lan-upload-share-public" type="checkbox" aria-describedby="lan-upload-review-note" />
-        <span id="lan-upload-share-public-label"></span>
-      </label>
-      <p id="lan-upload-review-note" class="lan-upload-review-note" aria-live="polite"></p>
-      <div class="lan-dialog-actions">
-        <button type="button" id="lan-upload-cancel" class="btn-ghost"></button>
-        <button type="submit" id="lan-upload-submit" class="btn-primary"></button>
+      <p class="hint" id="no-bridge" data-word="desktop"></p>
+    </section>
+    <section class="pop" id="publish-pop" hidden>
+      <strong data-word="publishing"></strong>
+      <button data-pop="device-pop" data-icon="Monitor" id="target-device"></button>
+      <div class="hint" id="online-state"></div>
+      <button id="btn-lan-create-on-device" disabled></button>
+      <button id="btn-lan-share-watchface" disabled></button>
+      <button id="btn-lan-review-history" disabled></button>
+    </section>
+    <section class="pop" id="keys-pop" hidden></section>
+    <dialog id="local-save-named-dialog" class="lan-dialog">
+      <div id="local-save-named-panel">
+        <h3 id="local-save-named-title" class="lan-dialog-title"></h3>
+        <p id="local-save-named-body" class="lan-dialog-body hint"></p>
+        <label class="lan-dialog-field">
+          <span id="local-save-named-label"></span>
+          <input id="local-save-named-input" type="text" autocomplete="off" maxlength="64" />
+        </label>
+        <div class="lan-dialog-actions">
+          <button type="button" id="local-save-named-later" class="btn-ghost"></button>
+          <button type="button" id="local-save-named-discard" class="btn-ghost" hidden></button>
+          <button type="button" id="local-save-named-cancel" class="btn-ghost" hidden></button>
+          <button type="button" id="local-save-named-submit" class="btn-primary"></button>
+        </div>
       </div>
-    </form>
-  </dialog>
+    </dialog>
 
-  <dialog id="lan-review-dialog" class="lan-dialog lan-review-dialog" aria-labelledby="lan-review-title">
-    <div class="lan-review-dialog__inner">
-      <h3 id="lan-review-title" class="lan-dialog-title"></h3>
-      <p id="lan-review-context" class="lan-review-context"></p>
-      <div class="lan-review-status-card">
-        <span id="lan-review-status-label" class="lan-review-eyebrow"></span>
-        <strong id="lan-review-status"></strong>
-        <p id="lan-review-status-note"></p>
-      </div>
-      <h4 id="lan-review-list-title" class="lan-review-list-title"></h4>
-      <ol id="lan-review-list" class="lan-review-list" aria-live="polite"></ol>
-      <p id="lan-review-empty" class="lan-review-empty"></p>
-      <div class="lan-dialog-actions">
-        <button id="lan-review-refresh" type="button" class="btn-ghost"></button>
-        <button id="lan-review-close" type="button" class="btn-primary"></button>
-      </div>
-    </div>
-  </dialog>
-
-  <dialog id="lan-message-dialog" class="lan-dialog lan-message-dialog" aria-labelledby="lan-message-dialog-body">
-    <div class="lan-message-dialog__inner">
-      <p id="lan-message-dialog-body" class="lan-message-dialog__body" role="status"></p>
-      <div class="lan-dialog-actions lan-message-dialog__actions">
-        <button type="button" id="lan-message-dialog-ok" class="btn-primary"></button>
-      </div>
-    </div>
-  </dialog>
-
-  <dialog id="request-help-dialog" class="lan-dialog request-help-dialog" aria-labelledby="request-help-title">
-    <header class="request-help-header">
-      <h2 id="request-help-title" data-help="title"></h2>
-      <form method="dialog">
-        <button type="submit" class="btn-ghost" data-help="close"></button>
+    <dialog
+      id="lan-upload-dialog"
+      class="lan-dialog lan-upload-dialog"
+      aria-labelledby="lan-upload-title"
+      aria-describedby="lan-upload-body lan-upload-review-note"
+    >
+      <form id="lan-upload-form" novalidate>
+        <h3 id="lan-upload-title" class="lan-dialog-title"></h3>
+        <p id="lan-upload-body" class="lan-dialog-body"></p>
+        <label id="lan-upload-message-field" class="lan-dialog-field" hidden>
+          <span id="lan-upload-message-label"></span>
+          <textarea
+            id="lan-upload-message"
+            rows="3"
+            maxlength="500"
+            spellcheck="true"
+            aria-describedby="lan-upload-message-hint lan-upload-message-error"
+          ></textarea>
+          <small id="lan-upload-message-hint"></small>
+          <small id="lan-upload-message-error" class="lan-upload-message-error" role="alert" hidden></small>
+        </label>
+        <label class="lan-upload-option" for="lan-upload-share-public">
+          <input id="lan-upload-share-public" type="checkbox" aria-describedby="lan-upload-review-note" />
+          <span id="lan-upload-share-public-label"></span>
+        </label>
+        <p id="lan-upload-review-note" class="lan-upload-review-note" aria-live="polite"></p>
+        <div class="lan-dialog-actions">
+          <button type="button" id="lan-upload-cancel" class="btn-ghost"></button>
+          <button type="submit" id="lan-upload-submit" class="btn-primary"></button>
+        </div>
       </form>
-    </header>
-    <div class="request-help-content" role="region" aria-labelledby="request-help-title" tabindex="0" autofocus>
-      <p data-help="intro"></p>
-      <p class="request-help-note" data-help="interval"></p>
+    </dialog>
 
-      <section>
-        <h3 data-help="lanTitle"></h3>
-        <p data-help="lanIntro"></p>
-        <pre tabindex="0"><code id="request-help-lan-json"></code></pre>
-        <p data-help="lanSend"></p>
-        <pre tabindex="0"><code>curl.exe -X POST "http://DEVICE_IP:9000/divoom_api" -H "Content-Type: application/json" --data-binary "@local-data.json"</code></pre>
-      </section>
-
-      <section>
-        <h3 data-help="urlTitle"></h3>
-        <p data-help="urlIntro"></p>
-        <pre tabindex="0"><code id="request-help-url-json"></code></pre>
-        <p data-help="urlExample"></p>
-      </section>
-
-      <section>
-        <h3 data-help="cycleTitle"></h3>
-        <p data-help="cycleIntro"></p>
-        <pre tabindex="0"><code id="request-help-cycle-json"></code></pre>
-        <p data-help="cycleTiming"></p>
-        <p data-help="cycleMultiple"></p>
-      </section>
-
-      <section>
-        <h3 id="request-help-mapping-title" data-help="mappingTitle"></h3>
-        <p data-help="mappingIntro"></p>
-        <div class="request-help-table" role="region" aria-labelledby="request-help-mapping-title" tabindex="0">
-          <table>
-            <thead>
-              <tr><th scope="col" data-help="jsonField"></th><th scope="col" data-help="element"></th><th scope="col">disp</th><th scope="col" data-help="purpose"></th></tr>
-            </thead>
-            <tbody id="request-help-mapping"></tbody>
-          </table>
+    <dialog id="lan-review-dialog" class="lan-dialog lan-review-dialog" aria-labelledby="lan-review-title">
+      <div class="lan-review-dialog__inner">
+        <h3 id="lan-review-title" class="lan-dialog-title"></h3>
+        <p id="lan-review-context" class="lan-review-context"></p>
+        <div class="lan-review-status-card">
+          <span id="lan-review-status-label" class="lan-review-eyebrow"></span>
+          <strong id="lan-review-status"></strong>
+          <p id="lan-review-status-note"></p>
         </div>
-        <p data-help="limits"></p>
-      </section>
-    </div>
-  </dialog>
+        <h4 id="lan-review-list-title" class="lan-review-list-title"></h4>
+        <ol id="lan-review-list" class="lan-review-list" aria-live="polite"></ol>
+        <p id="lan-review-empty" class="lan-review-empty"></p>
+        <div class="lan-dialog-actions">
+          <button id="lan-review-refresh" type="button" class="btn-ghost"></button>
+          <button id="lan-review-close" type="button" class="btn-primary"></button>
+        </div>
+      </div>
+    </dialog>
 
-  <dialog id="pixoo-device-dialog" class="lan-dialog about-dialog" aria-labelledby="pixoo-device-title">
-    <h3 id="pixoo-device-title" class="lan-dialog-title"></h3>
-    <label id="lan-manual-ip" class="lan-dialog-field" for="lan-device-ip">
-      <span id="lbl-lan-ip">IP</span>
-      <input id="lan-device-ip" type="text" inputmode="decimal" placeholder="192.168.1.100" autocomplete="off" />
-    </label>
-    <label id="lan-hardware-switch" class="lan-dialog-field" for="lan-hardware">
-      <span id="lbl-lan-hardware">硬件版本</span>
-      <input id="lan-hardware" type="number" min="90" max="99" step="1" value="96" />
-    </label>
-    <label id="lan-token-switch" class="lan-dialog-field" for="lan-token" hidden>
-      <span>DeviceToken</span>
-      <input id="lan-token" type="password" inputmode="numeric" autocomplete="off" />
-    </label>
-    <form method="dialog" class="lan-dialog-actions">
-      <button id="btn-device-preview" type="button" class="btn-ghost"></button>
-      <button id="pixoo-device-close" type="submit" class="btn-primary"></button>
-    </form>
-  </dialog>
+    <dialog
+      id="lan-message-dialog"
+      class="lan-dialog lan-message-dialog"
+      aria-labelledby="lan-message-dialog-body"
+    >
+      <div class="lan-message-dialog__inner">
+        <p id="lan-message-dialog-body" class="lan-message-dialog__body" role="status"></p>
+        <div class="lan-dialog-actions lan-message-dialog__actions">
+          <button type="button" id="lan-message-dialog-ok" class="btn-primary"></button>
+        </div>
+      </div>
+    </dialog>
 
-  <dialog id="about-dialog" class="lan-dialog about-dialog" aria-labelledby="about-title">
-    <h3 id="about-title" class="lan-dialog-title"></h3>
-    <p id="about-intro" class="lan-dialog-body"></p>
-    <p id="about-version-line" class="hint about-version-line"></p>
-    <label class="lan-dialog-field" for="clock-id-input">
-      <span>ClockId</span>
-      <input id="clock-id-input" type="number" min="1" max="16777215" step="1" />
-    </label>
-    <div class="btn-row">
-      <button id="btn-export-cfg" type="button" class="btn-ghost"></button>
-      <button id="btn-export-package" type="button" class="btn-ghost"></button>
-      <button id="btn-preview-png" type="button" class="btn-ghost"></button>
-    </div>
-    <form method="dialog" class="lan-dialog-actions">
-      <button id="about-close" type="submit" class="btn-primary"></button>
-    </form>
-  </dialog>
+    <dialog
+      id="request-help-dialog"
+      class="lan-dialog request-help-dialog"
+      aria-labelledby="request-help-title"
+    >
+      <header class="request-help-header">
+        <h2 id="request-help-title" data-help="title"></h2>
+        <form method="dialog">
+          <button type="submit" class="btn-ghost" data-help="close"></button>
+        </form>
+      </header>
+      <div
+        class="request-help-content"
+        role="region"
+        aria-labelledby="request-help-title"
+        tabindex="0"
+        autofocus
+      >
+        <p data-help="intro"></p>
+        <p class="request-help-note" data-help="interval"></p>
 
-  <template id="tpl-editor-field">
-    <label class="editor-field">
-      <span class="k"></span>
-      <input />
-    </label>
-  </template>
+        <section>
+          <h3 data-help="lanTitle"></h3>
+          <p data-help="lanIntro"></p>
+          <pre tabindex="0"><code id="request-help-lan-json"></code></pre>
+          <p data-help="lanSend"></p>
+          <pre
+            tabindex="0"
+          ><code>curl.exe -X POST "http://DEVICE_IP:9000/divoom_api" -H "Content-Type: application/json" --data-binary "@local-data.json"</code></pre>
+        </section>
 
-  <script type="module" src="/src/main.js"></script>
-</body>
+        <section>
+          <h3 data-help="urlTitle"></h3>
+          <p data-help="urlIntro"></p>
+          <pre tabindex="0"><code id="request-help-url-json"></code></pre>
+          <p data-help="urlExample"></p>
+        </section>
+
+        <section>
+          <h3 data-help="cycleTitle"></h3>
+          <p data-help="cycleIntro"></p>
+          <pre tabindex="0"><code id="request-help-cycle-json"></code></pre>
+          <p data-help="cycleTiming"></p>
+          <p data-help="cycleMultiple"></p>
+        </section>
+
+        <section>
+          <h3 id="request-help-mapping-title" data-help="mappingTitle"></h3>
+          <p data-help="mappingIntro"></p>
+          <div
+            class="request-help-table"
+            role="region"
+            aria-labelledby="request-help-mapping-title"
+            tabindex="0"
+          >
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col" data-help="jsonField"></th>
+                  <th scope="col" data-help="element"></th>
+                  <th scope="col">disp</th>
+                  <th scope="col" data-help="purpose"></th>
+                </tr>
+              </thead>
+              <tbody id="request-help-mapping"></tbody>
+            </table>
+          </div>
+          <p data-help="limits"></p>
+        </section>
+      </div>
+    </dialog>
+
+    <dialog id="pixoo-device-dialog" class="lan-dialog about-dialog" aria-labelledby="pixoo-device-title">
+      <h3 id="pixoo-device-title" class="lan-dialog-title"></h3>
+      <label id="lan-manual-ip" class="lan-dialog-field" for="lan-device-ip">
+        <span id="lbl-lan-ip">IP</span>
+        <input
+          id="lan-device-ip"
+          type="text"
+          inputmode="decimal"
+          placeholder="192.168.1.100"
+          autocomplete="off"
+        />
+      </label>
+      <label id="lan-hardware-switch" class="lan-dialog-field" for="lan-hardware">
+        <span id="lbl-lan-hardware">硬件版本</span>
+        <input id="lan-hardware" type="number" min="90" max="99" step="1" value="96" />
+      </label>
+      <label id="lan-token-switch" class="lan-dialog-field" for="lan-token" hidden>
+        <span>DeviceToken</span>
+        <input id="lan-token" type="password" inputmode="numeric" autocomplete="off" />
+      </label>
+      <form method="dialog" class="lan-dialog-actions">
+        <button id="btn-device-preview" type="button" class="btn-ghost"></button>
+        <button id="pixoo-device-close" type="submit" class="btn-primary"></button>
+      </form>
+    </dialog>
+
+    <dialog id="about-dialog" class="lan-dialog about-dialog" aria-labelledby="about-title">
+      <h3 id="about-title" class="lan-dialog-title"></h3>
+      <p id="about-intro" class="lan-dialog-body"></p>
+      <p id="about-version-line" class="hint about-version-line"></p>
+      <form method="dialog" class="lan-dialog-actions">
+        <button id="about-close" type="submit" class="btn-primary"></button>
+      </form>
+    </dialog>
+
+    <template id="tpl-editor-field">
+      <label class="editor-field">
+        <span class="k"></span>
+        <input />
+      </label>
+    </template>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
 </html>

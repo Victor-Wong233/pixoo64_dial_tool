@@ -9,5 +9,6 @@ contextBridge.exposeInMainWorld("pixoo64", {
   uploadWatchface: (deviceId, draft, options) => ipcRenderer.invoke("pixoo64:upload-watchface", deviceId, draft, options),
   selectClock: (address, hardware, token, clockId, onlyIfCurrent) =>
     ipcRenderer.invoke("pixoo64:select-clock", address, hardware, token, clockId, onlyIfCurrent),
+  sendLoop: (address, frames, delay, hardware, token) => ipcRenderer.invoke("pixoo64:send-loop", address, frames, delay, hardware, token),
   sendPreview: (address, pixels, hardware, token) => ipcRenderer.invoke("pixoo64:send-preview", address, pixels, hardware, token)
 });

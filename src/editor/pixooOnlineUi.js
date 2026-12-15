@@ -1,3 +1,4 @@
+import { outputDesign } from "../studio/project.js";
 import { contentDigest, makeCloudDraft, makeCover, missingElementAssets } from "./pixooShare.js";
 import { FIRST_ONLINE_CLOCK_ID, LAST_ONLINE_CLOCK_ID } from "./pixooConfig.js";
 
@@ -44,7 +45,7 @@ export function createOnlineUi({ el, t, selectedDevice, activeDesign, types, sav
     if (comparison?.design === design) return comparison;
     const state = { design, pending: true };
     comparison = state;
-    state.ready = publication(structuredClone(design), types(), false)
+    state.ready = publication(outputDesign(structuredClone(design), types()), types(), false)
       .then(({ digest }) => { state.digest = digest; }, () => {
         // Let the action report invalid or missing assets if the draft cannot be compared.
       })
@@ -100,9 +101,12 @@ export function createOnlineUi({ el, t, selectedDevice, activeDesign, types, sav
     }
   }
 
-  async function openReview() {
+  function onlineList() {
+    return Array.from(onlineByDevice.get(selectedDevice()?.deviceId)?.values() || []);
+  }
+
+  async function openReview(design = activeDesign()) {
     const device = selectedDevice();
-    const design = activeDesign();
     if (!device?.deviceId || !design) return;
     const dialog = el("lan-review-dialog");
     const id = design.config.ClockId;
@@ -203,13 +207,14 @@ export function createOnlineUi({ el, t, selectedDevice, activeDesign, types, sav
     const device = selectedDevice();
     const design = activeDesign();
     if (busy || !device?.deviceId || !design || (!apply && !currentClock(design, device))) return;
-    const source = structuredClone(design);
+    const source = outputDesign(structuredClone(design), types());
     const originalId = source.config.ClockId;
     if (!source.config.ItemList.length) throw new Error(t("lan.err.emptyItemList"));
     const elementTypes = types();
     const missing = missingElementAssets(source, elementTypes);
     if (missing.length) {
-      showMissingAssets(missing);
+      const indices = design.config.ItemList.map((item,i) => item.hidden ? -1 : i).filter(i => i >= 0);
+      showMissingAssets(missing.map(i => indices[i]));
       return;
     }
     const revision = editRevision;
@@ -266,5 +271,5 @@ export function createOnlineUi({ el, t, selectedDevice, activeDesign, types, sav
     } finally { busy = false; updateUi(); }
   }
 
-  return { buttons, designChanged, libraryStatus, currentClock, refresh, openReview, upload };
+  return { buttons, designChanged, libraryStatus, currentClock, onlineList, refresh, openReview, upload };
 }
