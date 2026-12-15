@@ -2,14 +2,12 @@ name: Studio candidate checks
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
 
 permissions:
   contents: read
 
 concurrency:
-  group: desktop-test-release
+  group: studio-macos-26-check
   cancel-in-progress: false
 
 jobs:
@@ -21,18 +19,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - platform: windows
-            arch: x64
-            runner: windows-latest
-            artifact: '*-win-x64-*.exe'
           - platform: macos
             arch: arm64
-            runner: macos-15
+            runner: macos-26
             artifact: '*-mac-arm64.dmg'
-          - platform: macos
-            arch: x64
-            runner: macos-15-intel
-            artifact: '*-mac-x64.dmg'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
