@@ -10,7 +10,7 @@ The desktop app uses the **Pixoo64 Studio** profile and a distinct installer ID 
 
 ## Run or build from source
 
-Use Node.js 24 and npm. The GitHub Actions release workflow builds and verifies the packages on their respective platforms.
+Use Node.js 24 and npm. The GitHub Actions workflow verifies Windows and Mac builds. The default Mac jobs use Intel hosts and cross-build the Apple silicon image. Enable native_arm64 under Run workflow to test launching the DMG app on Apple silicon when runner capacity is available.
 
 | Task | Command |
 | --- | --- |

@@ -2,6 +2,11 @@ name: Studio candidate checks
 
 on:
   workflow_dispatch:
+    inputs:
+      native_arm64:
+        description: Build and launch the Apple silicon package on an ARM64 host
+        type: boolean
+        default: false
   push:
     branches: [main]
 
@@ -27,7 +32,7 @@ jobs:
             artifact: '*-win-x64-*.exe'
           - platform: macos
             arch: arm64
-            runner: macos-15
+            runner: ${{ inputs.native_arm64 && 'macos-15' || 'macos-15-intel' }}
             artifact: '*-mac-arm64.dmg'
           - platform: macos
             arch: x64
@@ -73,7 +78,12 @@ jobs:
           else
             test "$(lipo -archs "$executable")" = arm64
           fi
-          node scripts/smoke-packaged.cjs "$executable"
+          if [[ "$BUILD_ARCH" == arm64 && "$(uname -m)" != arm64 ]]; then
+            test -s "$app/Contents/Resources/app.asar"
+            echo "Apple silicon DMG cross-built on Intel. Run the native_arm64 workflow option for launch testing." >> "$GITHUB_STEP_SUMMARY"
+          else
+            node scripts/smoke-packaged.cjs "$executable"
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: desktop-${{ matrix.platform }}-${{ matrix.arch }}
